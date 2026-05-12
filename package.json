@@ -1,0 +1,13 @@
+{
+  "name": "graded-me-reddit-oauth",
+  "version": "1.0.0",
+  "description": "Reddit OAuth integration for graded.me — submitted for Reddit Responsible Builder Policy review",
+  "type": "module",
+  "dependencies": {
+    "fastify": "^4.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
+  }
+}
