@@ -20,7 +20,7 @@ export default async function redditAuthRoutes(app: FastifyInstance) {
       response_type: 'code',
       state,
       redirect_uri:  process.env.REDDIT_REDIRECT_URI!,
-      duration:      'permanent',  // request refresh token so we can verify without re-prompting
+      duration:      'permanent',  // refresh token lets a daily cron re-check the link is still authorized (revocation/deletion detection) — same identity check, no extra data
       scope:         SCOPE,
     })
 
@@ -66,7 +66,9 @@ export default async function redditAuthRoutes(app: FastifyInstance) {
         verificationStatus:   'VERIFIED',
         verificationMethod:   'OAUTH',
         encryptedRefreshToken,
-        scoreData: { createdUtc },  // stored to recompute age label as time passes
+        // scoreData is LinkedAccount's generic per-platform JSON column (named for legacy reasons).
+        // For Reddit it holds only createdUtc, used to render the display-only age label. Not a score input.
+        scoreData: { createdUtc },
       },
       update: {
         platformUsername:     username,
@@ -76,7 +78,9 @@ export default async function redditAuthRoutes(app: FastifyInstance) {
       },
     })
 
-    // Invalidate cached reputation score so it reflects the new linked account
+    // Linking a verified account earns a small fixed trust credit — identical for every platform,
+    // awarded for the act of verifying, never derived from any Reddit value. Bust the cached score
+    // so that credit shows. The Reddit username/age themselves are display-only and never scored.
     await app.redis.del(`score:v2:${req.user.id}`)
 
     return reply.redirect(`${process.env.FRONTEND_URL}/u/${req.user.slug}`)

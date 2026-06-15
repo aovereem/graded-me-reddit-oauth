@@ -16,9 +16,11 @@ graded.me aggregates verified signals from platforms a trader already uses into 
 
 ## Why Reddit?
 
-Reddit's r/[TCG] communities (e.g. r/pkmntcgtrades, r/magiccardmarket) are active peer-to-peer trading hubs. Many traders already build reputation there through post history and community vouches. Reddit account age is a meaningful signal: a long-standing, active account is meaningfully less likely to be a throwaway scam account than a week-old one.
+Reddit's r/[TCG] communities (e.g. r/pkmntcgtrades, r/magiccardmarket) are active peer-to-peer trading hubs where many traders already maintain a presence. The most common scam pattern in these communities is impersonation: a bad actor reuses an established trader's Reddit handle elsewhere (Discord, Instagram) to borrow trust they never earned.
 
-Linking Reddit allows a graded.me user to voluntarily surface their Reddit username and account tenure on their public profile, giving trade counterparties one more verified data point.
+Linking Reddit lets a graded.me user voluntarily prove ownership of their Reddit handle and display the verified username plus account age on their own public profile. A trade counterparty can then confirm that the person they met on Reddit is the same person behind the graded.me profile.
+
+The username and account age are shown for display only. They are not used to compute any score, ranking, or automated decision.
 
 ---
 
@@ -43,7 +45,7 @@ We request **only the `identity` scope**.
 ## Data handling
 
 - **Storage:** Reddit username and account creation timestamp are stored in our database, associated with the user's graded.me profile. The OAuth refresh token is encrypted at rest (AES-256-GCM).
-- **Display:** Username and derived account age label appear on the user's public graded.me profile page. Nothing else.
+- **Display only:** Username and derived account age label appear on the user's own public graded.me profile page. Nothing else. They are not used to compute any reputation score, ranking, or automated trust decision.
 - **Retention:** Data is deleted when the user disconnects their Reddit account from graded.me, or when they delete their graded.me account entirely.
 - **No resale:** We do not sell, share, or monetize Reddit data. It is used exclusively to populate the user's own public profile.
 - **No scraping:** All data is fetched via the official Reddit OAuth API with a valid access token obtained through user consent. We do not scrape Reddit pages or use unofficial endpoints.
@@ -65,7 +67,7 @@ User clicks "Connect Reddit" on their graded.me profile
   → User is redirected back to their graded.me profile
 ```
 
-Tokens are refreshed on a daily background cron. On `invalid_grant` (revocation), the linked account row is deleted and the user is prompted to reconnect.
+We request `duration=permanent` for one reason: to keep the displayed "verified" status honest. A daily background cron re-validates that the link is still authorized. On `invalid_grant` (the user revoked access, or the account was deleted or suspended), the linked account row is removed and the user is prompted to reconnect. The cron performs only the same `identity` check — it fetches no additional data and accesses nothing beyond `name` and `created_utc`.
 
 Users can disconnect their Reddit account at any time from their graded.me profile settings, which deletes the stored username, timestamp, and refresh token.
 
